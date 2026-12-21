@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lampu Akuarium</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#071a22;--teks:#e4f4f2;--redup:#8fb0b3;--kaca:#2b5661;--air:#0c2b35;--nyala:#7fe7d6}
+body{margin:0;background:var(--bg);color:var(--teks);font:16px/1.5 Sora,system-ui,sans-serif}
+main{max-width:360px;margin:auto;padding:24px}
+h1{font-size:1.5rem;margin:0 0 4px}
+#info{color:var(--redup);margin:0 0 20px}
+#tank{width:100%;height:200px;border:3px solid var(--kaca);border-top:10px solid var(--kaca);border-radius:4px 4px 14px 14px;background:var(--air);color:var(--redup);font:600 1.2rem Sora,system-ui,sans-serif;cursor:pointer;box-sizing:border-box;transition:.3s}
+#tank.on{background:linear-gradient(var(--nyala),#11697a);color:#04222a;border-top-color:var(--nyala)}
+#tank:disabled{opacity:.5;cursor:default}
+input,#login button{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border-radius:8px;border:1px solid var(--kaca);background:var(--air);color:var(--teks);font:inherit}
+#login button{background:var(--nyala);color:#04222a;font-weight:600}
+summary{margin-top:24px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+  <h1>Lampu akuarium</h1>
+  <p id="info" aria-live="polite">Belum terhubung</p>
+  <button id="tank" disabled>Status belum diketahui</button>
+  <details id="panel" open>
+    <summary>Koneksi broker</summary>
+    <form id="login">
+      <input id="host" placeholder="Host, mis. xxxx.emqxsl.com" required>
+      <input id="user" placeholder="Username MQTT" required>
+      <input id="pass" type="password" placeholder="Password MQTT" required>
+      <button>Hubungkan</button>
+    </form>
+  </details>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+const SET = 'kontrakan/aquascape/set', STATUS = 'kontrakan/aquascape/status';
+const $ = id => document.getElementById(id);
+let client, nyala = false;
+
+try { $('host').value = localStorage.host || ''; $('user').value = localStorage.user || ''; } catch {}
+
+$('login').onsubmit = e => {
+  e.preventDefault();
+  const host = $('host').value.trim(), username = $('user').value.trim();
+  try { localStorage.host = host; localStorage.user = username; } catch {}
+  if (client) client.end(true);
+  $('tank').disabled = true;
+  $('info').textContent = 'Menghubungkan…';
+  client = mqtt.connect(`wss://${host}:8084/mqtt`, { username, password: $('pass').value });
+  client.on('connect', () => {
+    $('info').textContent = 'Terhubung, menunggu status ESP32';
+    $('panel').open = false;
+    client.subscribe(STATUS);
+  });
+  client.on('message', (topic, msg) => {
+    const s = msg.toString();
+    if (s !== 'ON' && s !== 'OFF') return;
+    nyala = s === 'ON';
+    $('tank').disabled = false;
+    $('tank').classList.toggle('on', nyala);
+    $('tank').textContent = nyala ? 'Matikan lampu' : 'Nyalakan lampu';
+    $('info').textContent = nyala ? 'Lampu menyala' : 'Lampu mati';
+  });
+  client.on('close', () => {
+    $('tank').disabled = true;
+    $('info').textContent = 'Koneksi terputus. Cek host, password, atau internet.';
+  });
+  client.on('error', err => $('info').textContent = 'Gagal: ' + err.message);
+};
+
+$('tank').onclick = () => client.publish(SET, nyala ? 'OFF' : 'ON', { qos: 1 });
+</script>
+</body>
+</html>
