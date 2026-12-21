@@ -29,6 +29,13 @@ h1{font-size:2.3rem;margin:34px 0 0;letter-spacing:-1px}
 input,select,button.biasa{box-sizing:border-box;width:100%;margin-top:8px;padding:11px;border-radius:8px;border:1px solid var(--garis);background:var(--kartu);color:var(--teks);font:inherit}
 fieldset{border:1px solid var(--garis);border-radius:10px;margin:0 0 12px}
 summary{margin-top:20px;cursor:pointer}
+.alat,.ikon{transition:border-color .4s,box-shadow .4s,transform .4s}
+.alat.on{box-shadow:0 0 18px color-mix(in srgb,var(--w) 35%,transparent)}
+.on .ikon{transform:scale(1.1)}
+.saklar{transition:background-color .35s}
+.saklar::after{transition:left .35s cubic-bezier(.34,1.56,.64,1),width .2s}
+.saklar:active::after{width:32px}.on .saklar:active::after{left:23px}
+.aksi{transition:transform .2s,background-color .3s}.aksi:active{transform:scale(.9);background:#3c6b5c}
 </style>
 </head>
 <body>
@@ -76,26 +83,39 @@ const bawaan = {
 };
 const sesaat = a => (a.jenis || (a.id === 'pakan' ? 'tombol' : 'saklar')) === 'tombol';
 
-function gambarGrid() {
-  $('grid').replaceChildren(...alat.map(a => {
-    const on = status[a.id] === 'ON';
-    const kartu = el('div', {className: `alat ${on && !sesaat(a) ? 'on' : ''}`});
+const cache = {};
+function buatKartu(a) {
+    const kartu = el('div', {className: 'alat'});
     kartu.style.setProperty('--w', a.warna);
     const ikon = el('span', {className: `ikon ${a.bentuk}`});
     if (a.gambar?.startsWith('data:image/')) ikon.style.backgroundImage = `url("${a.gambar}")`;
     else if (bawaan[a.id] && (!a.ikon || a.ikon === bawaan[a.id][0])) ikon.innerHTML = svg(bawaan[a.id][1]);
     else ikon.textContent = a.ikon;
     const teks = el('span', {className: 'nama'});
-    teks.append(el('b', {textContent: a.nama}), el('small', {textContent: sesaat(a) ? 'Aksi sekali tekan' : on ? 'Menyala' : status[a.id] ? 'Mati' : 'Belum ada status'}));
+    const ket = el('small');
+    teks.append(el('b', {textContent: a.nama}), ket);
     const b = el('button', {className: sesaat(a) ? 'aksi' : 'saklar', textContent: sesaat(a) ? 'Beri' : '', ariaLabel: a.nama});
     b.onclick = () => {
-      const pesan = sesaat(a) || !on ? 'ON' : 'OFF';
+      const pesan = sesaat(a) || status[a.id] !== 'ON' ? 'ON' : 'OFF';
       if (client?.connected) client.publish(`kontrakan/${a.id}/set`, pesan, {qos: 1});
-      else if (!sesaat(a)) { status[a.id] = pesan; gambarGrid(); }
+      if (!sesaat(a)) { status[a.id] = pesan; return gambarGrid(); }
+      b.textContent = 'Terkirim ✓';
+      setTimeout(() => b.textContent = 'Beri', 1200);
     };
     kartu.append(ikon, teks, b);
+    return {kartu, ket, kunci: JSON.stringify(a)};
+}
+
+function gambarGrid() {
+  const daftar = alat.map(a => {
+    if (cache[a.id]?.kunci !== JSON.stringify(a)) cache[a.id] = buatKartu(a);
+    const {kartu, ket} = cache[a.id], on = status[a.id] === 'ON' && !sesaat(a);
+    kartu.classList.toggle('on', on);
+    ket.textContent = sesaat(a) ? 'Aksi sekali tekan' : on ? 'Menyala' : 'Mati';
     return kartu;
-  }));
+  });
+  const grid = $('grid');
+  if (daftar.length !== grid.children.length || daftar.some((k, i) => k !== grid.children[i])) grid.replaceChildren(...daftar);
   const saklar = alat.filter(a => !sesaat(a));
   $('aktif').textContent = saklar.filter(a => status[a.id] === 'ON').length;
   $('total').textContent = `/ ${saklar.length} perangkat`;
@@ -160,8 +180,6 @@ $('login').onsubmit = e => {
   $('info').textContent = 'Menghubungkan…';
   client = mqtt.connect(`wss://${host}:8084/mqtt`, {username, password: $('pass').value});
   client.on('connect', () => {
-    for (const k in status) delete status[k];
-    gambarGrid();
     $('info').textContent = 'Terhubung';
     $('panel').open = false;
     client.subscribe(['kontrakan/config', 'kontrakan/+/status']);
@@ -171,7 +189,10 @@ $('login').onsubmit = e => {
       if ($('atur').open) return;
       try { const d = JSON.parse(msg); if (Array.isArray(d)) { alat = d; localStorage.alat = msg.toString(); } } catch {}
       gambarEditor();
-    } else status[topic.split('/')[1]] = msg.toString() === 'ON' ? 'ON' : 'OFF';
+    } else {
+      const id = topic.split('/')[1];
+      status[id] = msg.toString() === 'ON' ? 'ON' : 'OFF';
+    }
     gambarGrid();
   });
   client.on('close', () => $('info').textContent = 'Koneksi terputus');
