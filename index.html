@@ -3,18 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panel Kontrakan</title>
+<title>Ruang IoT</title>
 <style>
-:root{color-scheme:dark;--bg:#071a22;--teks:#e4f4f2;--kartu:#0c2b35;--garis:#2b5661;--redup:#8fb0b3}
-body{margin:0;background:var(--bg);color:var(--teks);font:16px/1.4 system-ui,sans-serif}
-main{max-width:460px;margin:auto;padding:20px}
-h1{font-size:1.5rem;margin:0}
-p,small{color:var(--redup)}
-#grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.alat{aspect-ratio:1;border:3px solid var(--garis);background:var(--kartu) center/cover;color:var(--teks);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 1px 4px #000}
-.alat b{font-size:2.6rem}
-.kotak{border-radius:18px}.bulat{border-radius:50%}.kapsul{border-radius:45% / 25%}
-.alat.on{border-color:var(--w);box-shadow:0 0 22px var(--w);background-color:color-mix(in srgb,var(--w) 45%,var(--kartu))}
+:root{color-scheme:dark;--teks:#eef6f5;--redup:#93a8ae;--kartu:#1a2833;--garis:#2c3f49;--hijau:#72e6bd}
+body{margin:0;min-height:100vh;background:linear-gradient(#22383f,#101a23 60%);color:var(--teks);font:16px/1.4 system-ui,sans-serif}
+main{max-width:500px;margin:auto;padding:22px}
+header,.ringkas,.alat,.judul2{display:flex;align-items:center;gap:16px}
+header{justify-content:space-between}
+header strong{font-size:1.5rem}header strong span,#aktif{color:var(--hijau)}
+#info,small,p{color:var(--redup)}
+#info{border:1px solid var(--garis);border-radius:20px;padding:6px 12px;font-size:.8rem}
+h1{font-size:2.3rem;margin:34px 0 0;letter-spacing:-1px}
+.ringkas,.alat{border:1px solid var(--garis);border-radius:18px;background:var(--kartu);padding:16px;margin-bottom:12px}
+.ringkas{background:#223a3c;justify-content:space-between}#aktif{font-size:2rem;font-weight:700}
+.judul2{justify-content:space-between}
+.ikon{width:58px;height:58px;flex:none;display:grid;place-items:center;font-size:1.8rem;color:var(--w);background:color-mix(in srgb,var(--w) 18%,transparent) center/cover}
+.ikon svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.kotak{border-radius:14px}.bulat{border-radius:50%}.kapsul{border-radius:45% / 25%}
+.nama{flex:1}.nama b,.nama small{display:block}
+.alat.on{border-color:var(--w)}
+.saklar{width:60px;height:36px;border-radius:20px;border:0;background:#40515b;cursor:pointer;position:relative}
+.saklar::after{content:"";position:absolute;top:5px;left:5px;width:26px;height:26px;border-radius:50%;background:#dce7e6;transition:.2s}
+.on .saklar{background:var(--hijau)}.on .saklar::after{left:29px}
+.aksi{padding:12px 18px;border-radius:12px;border:1px solid #47705f;background:#284840;color:var(--hijau);font:600 1rem system-ui;cursor:pointer}
 input,select,button.biasa{box-sizing:border-box;width:100%;margin-top:8px;padding:11px;border-radius:8px;border:1px solid var(--garis);background:var(--kartu);color:var(--teks);font:inherit}
 fieldset{border:1px solid var(--garis);border-radius:10px;margin:0 0 12px}
 summary{margin-top:20px;cursor:pointer}
@@ -22,10 +33,13 @@ summary{margin-top:20px;cursor:pointer}
 </head>
 <body>
 <main>
-<h1 id="judul">Panel kontrakan</h1>
-<p id="info" aria-live="polite">Belum terhubung</p>
+<header><strong>Ruang <span>IoT</span></strong><span id="info" aria-live="polite">Mode demo</span></header>
+<h1>Kontrol perangkat.</h1>
+<p>Pantau dan atur perangkat dari satu tempat.</p>
+<div class="ringkas"><div>Perangkat aktif<br><span id="aktif">0</span> <small id="total"></small></div></div>
+<div class="judul2"><h2>Perangkat</h2><small id="jumlah"></small></div>
 <div id="grid"></div>
-<details id="panel" open><summary>Koneksi broker</summary>
+<details id="panel"><summary>Koneksi broker</summary>
 <form id="login">
 <input id="host" placeholder="Host, mis. xxxx.emqxsl.com" required>
 <input id="user" placeholder="Username MQTT" required>
@@ -53,20 +67,39 @@ try { $('host').value = localStorage.host || ''; $('user').value = localStorage.
 const status = {};
 let client;
 
+const svg = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const bawaan = {
+  'aquascape': ['💡', 'M3 5h18v14H3z M3 10q3-2 6 0t6 0t6 0 M8 19c0-3 2-4 4-4'],
+  'pakan': ['🐟', 'M6 4h12l-2 8H8z M10 12v3h4v-3 M4 17h16l-2 3H6z'],
+  'lampu-kamar': ['🛏️', 'M9 17h6 M10 21h4 M8 13a6 6 0 1 1 8 0l-1 4H9z'],
+  'kipas': ['🌀', 'M12 10c-5-9 6-9 0 0c10-1 6 10 0 0c-4 9-10 0 0 0 M12 13v8 M8 21h8']
+};
+const sesaat = a => (a.jenis || (a.id === 'pakan' ? 'tombol' : 'saklar')) === 'tombol';
+
 function gambarGrid() {
   $('grid').replaceChildren(...alat.map(a => {
-    const s = status[a.id];
-    const b = el('button', {className: `alat ${a.bentuk} ${s === 'ON' ? 'on' : ''}`});
-    b.style.setProperty('--w', a.warna);
-    if (a.gambar?.startsWith('data:image/')) b.style.backgroundImage = `url("${a.gambar}")`;
-    else b.append(el('b', {textContent: a.ikon}));
-    b.append(el('span', {textContent: a.nama}), el('span', {textContent: s || 'belum ada status'}));
+    const on = status[a.id] === 'ON';
+    const kartu = el('div', {className: `alat ${on && !sesaat(a) ? 'on' : ''}`});
+    kartu.style.setProperty('--w', a.warna);
+    const ikon = el('span', {className: `ikon ${a.bentuk}`});
+    if (a.gambar?.startsWith('data:image/')) ikon.style.backgroundImage = `url("${a.gambar}")`;
+    else if (bawaan[a.id] && (!a.ikon || a.ikon === bawaan[a.id][0])) ikon.innerHTML = svg(bawaan[a.id][1]);
+    else ikon.textContent = a.ikon;
+    const teks = el('span', {className: 'nama'});
+    teks.append(el('b', {textContent: a.nama}), el('small', {textContent: sesaat(a) ? 'Aksi sekali tekan' : on ? 'Menyala' : status[a.id] ? 'Mati' : 'Belum ada status'}));
+    const b = el('button', {className: sesaat(a) ? 'aksi' : 'saklar', textContent: sesaat(a) ? 'Beri' : '', ariaLabel: a.nama});
     b.onclick = () => {
-      if (!client?.connected) return $('info').textContent = 'Hubungkan broker dulu';
-      client.publish(`kontrakan/${a.id}/set`, s === 'ON' ? 'OFF' : 'ON', {qos: 1});
+      const pesan = sesaat(a) || !on ? 'ON' : 'OFF';
+      if (client?.connected) client.publish(`kontrakan/${a.id}/set`, pesan, {qos: 1});
+      else if (!sesaat(a)) { status[a.id] = pesan; gambarGrid(); }
     };
-    return b;
+    kartu.append(ikon, teks, b);
+    return kartu;
   }));
+  const saklar = alat.filter(a => !sesaat(a));
+  $('aktif').textContent = saklar.filter(a => status[a.id] === 'ON').length;
+  $('total').textContent = `/ ${saklar.length} perangkat`;
+  $('jumlah').textContent = `${alat.length} kontrol`;
 }
 
 function kecilkan(file, a) {
@@ -99,7 +132,11 @@ function gambarEditor() {
     polos.onclick = () => { delete a.gambar; gambarGrid(); };
     const hapus = el('button', {className: 'biasa', textContent: 'Hapus perangkat'});
     hapus.onclick = () => { if (hapus.textContent !== 'Yakin hapus?') return hapus.textContent = 'Yakin hapus?'; alat = alat.filter(x => x !== a); gambarEditor(); gambarGrid(); };
-    f.append(el('small', {textContent: `Topik: kontrakan/${a.id}/set`}), isi('nama', {placeholder: 'Nama'}), isi('ikon', {placeholder: 'Emoji'}), bentuk, isi('warna', {type: 'color'}), file, polos, hapus);
+    const jenis = el('select');
+    jenis.add(new Option('Saklar on/off', 'saklar')); jenis.add(new Option('Tombol sekali tekan', 'tombol'));
+    jenis.value = sesaat(a) ? 'tombol' : 'saklar';
+    jenis.onchange = () => { a.jenis = jenis.value; gambarGrid(); };
+    f.append(jenis, el('small', {textContent: `Topik: kontrakan/${a.id}/set`}), isi('nama', {placeholder: 'Nama'}), isi('ikon', {placeholder: 'Emoji'}), bentuk, isi('warna', {type: 'color'}), file, polos, hapus);
     return f;
   }));
 }
@@ -123,6 +160,8 @@ $('login').onsubmit = e => {
   $('info').textContent = 'Menghubungkan…';
   client = mqtt.connect(`wss://${host}:8084/mqtt`, {username, password: $('pass').value});
   client.on('connect', () => {
+    for (const k in status) delete status[k];
+    gambarGrid();
     $('info').textContent = 'Terhubung';
     $('panel').open = false;
     client.subscribe(['kontrakan/config', 'kontrakan/+/status']);
