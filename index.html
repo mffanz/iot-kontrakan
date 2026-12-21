@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ruang IoT</title>
+<title>Kamar FAFA</title>
 <style>
 :root{color-scheme:dark;--teks:#eef6f5;--redup:#93a8ae;--kartu:#1a2833;--garis:#2c3f49;--hijau:#72e6bd}
 body{margin:0;min-height:100vh;background:linear-gradient(#22383f,#101a23 60%);color:var(--teks);font:16px/1.4 system-ui,sans-serif}
@@ -12,7 +12,15 @@ header,.ringkas,.alat,.judul2{display:flex;align-items:center;gap:16px}
 header{justify-content:space-between}
 header strong{font-size:1.5rem}header strong span,#aktif{color:var(--hijau)}
 #info,small,p{color:var(--redup)}
-#info{border:1px solid var(--garis);border-radius:20px;padding:6px 12px;font-size:.8rem}
+#koneksi{border:1px solid var(--garis);border-radius:20px;padding:6px 12px;font-size:.8rem;display:flex;align-items:center;gap:8px}
+#koneksi::before{content:"";width:10px;height:10px;border-radius:50%;background:#ff5c5c;box-shadow:0 0 10px 2px #ff5c5c}
+#koneksi.ok::before{background:#4dff9a;box-shadow:0 0 10px 2px #4dff9a}
+#grafik{display:flex;align-items:center;gap:5px;height:52px}
+#grafik i{width:6px;height:12px;border-radius:3px;background:var(--hijau);opacity:.35;transition:opacity .4s}
+#grafik.hidup i{opacity:1;animation:denyut 1s ease-in-out infinite alternate}
+#grafik i:nth-child(2n){animation-delay:-.4s}#grafik i:nth-child(3n){animation-delay:-.7s}
+@keyframes denyut{to{height:48px}}
+@media (prefers-reduced-motion:reduce){#grafik i{animation:none!important}}
 h1{font-size:2.3rem;margin:34px 0 0;letter-spacing:-1px}
 .ringkas,.alat{border:1px solid var(--garis);border-radius:18px;background:var(--kartu);padding:16px;margin-bottom:12px}
 .ringkas{background:#223a3c;justify-content:space-between}#aktif{font-size:2rem;font-weight:700}
@@ -40,10 +48,12 @@ summary{margin-top:20px;cursor:pointer}
 </head>
 <body>
 <main>
-<header><strong>Ruang <span>IoT</span></strong><span id="info" aria-live="polite">Mode demo</span></header>
+<header><strong>Kamar <span>FAFA</span></strong><span id="koneksi" aria-live="polite">Disconnected</span></header>
+<p id="info" aria-live="polite"></p>
 <h1>Kontrol perangkat.</h1>
 <p>Pantau dan atur perangkat dari satu tempat.</p>
-<div class="ringkas"><div>Perangkat aktif<br><span id="aktif">0</span> <small id="total"></small></div></div>
+<div class="ringkas"><div>Perangkat aktif<br><span id="aktif">0</span> <small id="total"></small></div>
+<div id="grafik" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <div class="judul2"><h2>Perangkat</h2><small id="jumlah"></small></div>
 <div id="grid"></div>
 <details id="panel"><summary>Koneksi broker</summary>
@@ -118,6 +128,7 @@ function gambarGrid() {
   if (daftar.length !== grid.children.length || daftar.some((k, i) => k !== grid.children[i])) grid.replaceChildren(...daftar);
   const saklar = alat.filter(a => !sesaat(a));
   $('aktif').textContent = saklar.filter(a => status[a.id] === 'ON').length;
+  $('grafik').classList.toggle('hidup', saklar.some(a => status[a.id] === 'ON'));
   $('total').textContent = `/ ${saklar.length} perangkat`;
   $('jumlah').textContent = `${alat.length} kontrol`;
 }
@@ -172,15 +183,22 @@ $('simpan').onclick = () => {
   $('info').textContent = client?.connected ? 'Tampilan disimpan' : 'Disimpan di perangkat ini saja';
 };
 
+const tanda = ok => {
+  $('koneksi').textContent = ok ? 'Connected' : 'Disconnected';
+  $('koneksi').classList.toggle('ok', ok);
+};
+
 $('login').onsubmit = e => {
   e.preventDefault();
   const host = $('host').value.trim(), username = $('user').value.trim();
   try { localStorage.host = host; localStorage.user = username; } catch {}
-  if (client) client.end(true);
+  if (client) { client.removeAllListeners('close'); client.end(true); }
+  tanda(false);
   $('info').textContent = 'Menghubungkan…';
   client = mqtt.connect(`wss://${host}:8084/mqtt`, {username, password: $('pass').value});
   client.on('connect', () => {
-    $('info').textContent = 'Terhubung';
+    tanda(true);
+    $('info').textContent = '';
     $('panel').open = false;
     client.subscribe(['kontrakan/config', 'kontrakan/+/status']);
   });
@@ -195,7 +213,7 @@ $('login').onsubmit = e => {
     }
     gambarGrid();
   });
-  client.on('close', () => $('info').textContent = 'Koneksi terputus');
+  client.on('close', () => tanda(false));
   client.on('error', err => $('info').textContent = 'Gagal: ' + err.message);
 };
 gambarEditor(); gambarGrid();
