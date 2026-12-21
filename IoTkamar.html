@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel Kontrakan</title>
+<style>
+:root{color-scheme:dark;--bg:#071a22;--teks:#e4f4f2;--kartu:#0c2b35;--garis:#2b5661;--redup:#8fb0b3}
+body{margin:0;background:var(--bg);color:var(--teks);font:16px/1.4 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:20px}
+h1{font-size:1.5rem;margin:0}
+p,small{color:var(--redup)}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.alat{aspect-ratio:1;border:3px solid var(--garis);background:var(--kartu) center/cover;color:var(--teks);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 1px 4px #000}
+.alat b{font-size:2.6rem}
+.kotak{border-radius:18px}.bulat{border-radius:50%}.kapsul{border-radius:45% / 25%}
+.alat.on{border-color:var(--w);box-shadow:0 0 22px var(--w);background-color:color-mix(in srgb,var(--w) 45%,var(--kartu))}
+input,select,button.biasa{box-sizing:border-box;width:100%;margin-top:8px;padding:11px;border-radius:8px;border:1px solid var(--garis);background:var(--kartu);color:var(--teks);font:inherit}
+fieldset{border:1px solid var(--garis);border-radius:10px;margin:0 0 12px}
+summary{margin-top:20px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1 id="judul">Panel kontrakan</h1>
+<p id="info" aria-live="polite">Belum terhubung</p>
+<div id="grid"></div>
+<details id="panel" open><summary>Koneksi broker</summary>
+<form id="login">
+<input id="host" placeholder="Host, mis. xxxx.emqxsl.com" required>
+<input id="user" placeholder="Username MQTT" required>
+<input id="pass" type="password" placeholder="Password MQTT" required>
+<button class="biasa">Hubungkan</button>
+</form></details>
+<details id="atur"><summary>Atur tampilan</summary>
+<div id="editor"></div>
+<button class="biasa" id="tambah">Tambah perangkat</button>
+<button class="biasa" id="simpan">Simpan tampilan</button>
+</details>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+let alat = [
+  {id:'aquascape',nama:'Lampu aquascape',ikon:'💡',bentuk:'kotak',warna:'#7fe7d6'},
+  {id:'pakan',nama:'Beri pakan',ikon:'🐟',bentuk:'bulat',warna:'#ffb347'},
+  {id:'lampu-kamar',nama:'Lampu kamar',ikon:'🛏️',bentuk:'kotak',warna:'#ffe066'},
+  {id:'kipas',nama:'Kipas',ikon:'🌀',bentuk:'bulat',warna:'#6cb8ff'}
+];
+try { alat = JSON.parse(localStorage.alat) || alat; } catch {}
+try { $('host').value = localStorage.host || ''; $('user').value = localStorage.user || ''; } catch {}
+const status = {};
+let client;
+
+function gambarGrid() {
+  $('grid').replaceChildren(...alat.map(a => {
+    const s = status[a.id];
+    const b = el('button', {className: `alat ${a.bentuk} ${s === 'ON' ? 'on' : ''}`});
+    b.style.setProperty('--w', a.warna);
+    if (a.gambar?.startsWith('data:image/')) b.style.backgroundImage = `url("${a.gambar}")`;
+    else b.append(el('b', {textContent: a.ikon}));
+    b.append(el('span', {textContent: a.nama}), el('span', {textContent: s || 'belum ada status'}));
+    b.onclick = () => {
+      if (!client?.connected) return $('info').textContent = 'Hubungkan broker dulu';
+      client.publish(`kontrakan/${a.id}/set`, s === 'ON' ? 'OFF' : 'ON', {qos: 1});
+    };
+    return b;
+  }));
+}
+
+function kecilkan(file, a) {
+  const img = new Image();
+  img.onload = () => {
+    const c = el('canvas', {width: 240, height: 240}), sisi = Math.min(img.width, img.height);
+    c.getContext('2d').drawImage(img, (img.width - sisi) / 2, (img.height - sisi) / 2, sisi, sisi, 0, 0, 240, 240);
+    a.gambar = c.toDataURL('image/jpeg', 0.75);
+    URL.revokeObjectURL(img.src);
+    gambarGrid();
+  };
+  img.src = URL.createObjectURL(file);
+}
+
+function gambarEditor() {
+  $('editor').replaceChildren(...alat.map(a => {
+    const f = el('fieldset');
+    const isi = (key, props) => {
+      const i = el('input', {...props, value: a[key]});
+      i.oninput = () => { a[key] = i.value; gambarGrid(); };
+      return i;
+    };
+    const bentuk = el('select');
+    ['kotak','bulat','kapsul'].forEach(v => bentuk.add(new Option(v, v)));
+    bentuk.value = a.bentuk;
+    bentuk.onchange = () => { a.bentuk = bentuk.value; gambarGrid(); };
+    const file = el('input', {type: 'file', accept: 'image/*'});
+    file.onchange = () => file.files[0] && kecilkan(file.files[0], a);
+    const polos = el('button', {className: 'biasa', textContent: 'Hapus gambar'});
+    polos.onclick = () => { delete a.gambar; gambarGrid(); };
+    const hapus = el('button', {className: 'biasa', textContent: 'Hapus perangkat'});
+    hapus.onclick = () => { if (hapus.textContent !== 'Yakin hapus?') return hapus.textContent = 'Yakin hapus?'; alat = alat.filter(x => x !== a); gambarEditor(); gambarGrid(); };
+    f.append(el('small', {textContent: `Topik: kontrakan/${a.id}/set`}), isi('nama', {placeholder: 'Nama'}), isi('ikon', {placeholder: 'Emoji'}), bentuk, isi('warna', {type: 'color'}), file, polos, hapus);
+    return f;
+  }));
+}
+
+$('tambah').onclick = () => {
+  alat.push({id: 'alat-' + Date.now().toString(36), nama: 'Perangkat baru', ikon: '🔌', bentuk: 'kotak', warna: '#7fe7d6'});
+  gambarEditor(); gambarGrid();
+};
+$('simpan').onclick = () => {
+  const data = JSON.stringify(alat);
+  try { localStorage.alat = data; } catch {}
+  if (client?.connected) client.publish('kontrakan/config', data, {qos: 1, retain: true});
+  $('info').textContent = client?.connected ? 'Tampilan disimpan' : 'Disimpan di perangkat ini saja';
+};
+
+$('login').onsubmit = e => {
+  e.preventDefault();
+  const host = $('host').value.trim(), username = $('user').value.trim();
+  try { localStorage.host = host; localStorage.user = username; } catch {}
+  if (client) client.end(true);
+  $('info').textContent = 'Menghubungkan…';
+  client = mqtt.connect(`wss://${host}:8084/mqtt`, {username, password: $('pass').value});
+  client.on('connect', () => {
+    $('info').textContent = 'Terhubung';
+    $('panel').open = false;
+    client.subscribe(['kontrakan/config', 'kontrakan/+/status']);
+  });
+  client.on('message', (topic, msg) => {
+    if (topic === 'kontrakan/config') {
+      if ($('atur').open) return;
+      try { const d = JSON.parse(msg); if (Array.isArray(d)) { alat = d; localStorage.alat = msg.toString(); } } catch {}
+      gambarEditor();
+    } else status[topic.split('/')[1]] = msg.toString() === 'ON' ? 'ON' : 'OFF';
+    gambarGrid();
+  });
+  client.on('close', () => $('info').textContent = 'Koneksi terputus');
+  client.on('error', err => $('info').textContent = 'Gagal: ' + err.message);
+};
+gambarEditor(); gambarGrid();
+</script>
+</body>
+</html>
