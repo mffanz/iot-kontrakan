@@ -3,220 +3,260 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kamar FAFA</title>
+<title>Kamar Fafa</title>
 <style>
-:root{color-scheme:dark;--teks:#eef6f5;--redup:#93a8ae;--kartu:#1a2833;--garis:#2c3f49;--hijau:#72e6bd}
-body{margin:0;min-height:100vh;background:linear-gradient(#22383f,#101a23 60%);color:var(--teks);font:16px/1.4 system-ui,sans-serif}
-main{max-width:500px;margin:auto;padding:22px}
-header,.ringkas,.alat,.judul2{display:flex;align-items:center;gap:16px}
-header{justify-content:space-between}
-header strong{font-size:1.5rem}header strong span,#aktif{color:var(--hijau)}
-#info,small,p{color:var(--redup)}
-#koneksi{border:1px solid var(--garis);border-radius:20px;padding:6px 12px;font-size:.8rem;display:flex;align-items:center;gap:8px}
-#koneksi::before{content:"";width:10px;height:10px;border-radius:50%;background:#ff5c5c;box-shadow:0 0 10px 2px #ff5c5c}
-#koneksi.ok::before{background:#4dff9a;box-shadow:0 0 10px 2px #4dff9a}
-#grafik{display:flex;align-items:center;gap:5px;height:52px}
-#grafik i{width:6px;height:12px;border-radius:3px;background:var(--hijau);opacity:.35;transition:opacity .4s}
-#grafik.hidup i{opacity:1;animation:denyut 1s ease-in-out infinite alternate}
-#grafik i:nth-child(2n){animation-delay:-.4s}#grafik i:nth-child(3n){animation-delay:-.7s}
-@keyframes denyut{to{height:48px}}
-@media (prefers-reduced-motion:reduce){#grafik i{animation:none!important}}
-h1{font-size:2.3rem;margin:34px 0 0;letter-spacing:-1px}
-.ringkas,.alat{border:1px solid var(--garis);border-radius:18px;background:var(--kartu);padding:16px;margin-bottom:12px}
-.ringkas{background:#223a3c;justify-content:space-between}#aktif{font-size:2rem;font-weight:700}
-.judul2{justify-content:space-between}
-.ikon{width:58px;height:58px;flex:none;display:grid;place-items:center;font-size:1.8rem;color:var(--w);background:color-mix(in srgb,var(--w) 18%,transparent) center/cover}
-.ikon svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.kotak{border-radius:14px}.bulat{border-radius:50%}.kapsul{border-radius:45% / 25%}
-.nama{flex:1}.nama b,.nama small{display:block}
-.alat.on{border-color:var(--w)}
-.saklar{width:60px;height:36px;border-radius:20px;border:0;background:#40515b;cursor:pointer;position:relative}
-.saklar::after{content:"";position:absolute;top:5px;left:5px;width:26px;height:26px;border-radius:50%;background:#dce7e6;transition:.2s}
-.on .saklar{background:var(--hijau)}.on .saklar::after{left:29px}
-.aksi{padding:12px 18px;border-radius:12px;border:1px solid #47705f;background:#284840;color:var(--hijau);font:600 1rem system-ui;cursor:pointer}
-input,select,button.biasa{box-sizing:border-box;width:100%;margin-top:8px;padding:11px;border-radius:8px;border:1px solid var(--garis);background:var(--kartu);color:var(--teks);font:inherit}
-fieldset{border:1px solid var(--garis);border-radius:10px;margin:0 0 12px}
-summary{margin-top:20px;cursor:pointer}
-.alat,.ikon{transition:border-color .4s,box-shadow .4s,transform .4s}
-.alat.on{box-shadow:0 0 18px color-mix(in srgb,var(--w) 35%,transparent)}
-.on .ikon{transform:scale(1.1)}
-.saklar{transition:background-color .35s}
-.saklar::after{transition:left .35s cubic-bezier(.34,1.56,.64,1),width .2s}
-.saklar:active::after{width:32px}.on .saklar:active::after{left:23px}
-.aksi{transition:transform .2s,background-color .3s}.aksi:active{transform:scale(.9);background:#3c6b5c}
+@property --w{syntax:'<color>';inherits:true;initial-value:#5ac8fa}
+:root{color-scheme:dark;--bg:#0b1220;--kartu:#131c2e;--garis:#25324a;--teks:#eaf0ff;--redup:#8a98b5;--aksen:#8fb4ff;--w:#5ac8fa}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#1b2a52,var(--bg) 55%);color:var(--teks);font:15px/1.4 system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:18px 16px 40px}
+header,.baris{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;gap:10px;align-items:center;font:700 .75rem system-ui;letter-spacing:.6px}
+.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#6c8cff,#8f6cff);display:grid;place-items:center;font-style:normal}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:20px;border:1px solid var(--garis);background:#0f1829;font-size:.75rem;transition:.4s}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff5c5c;box-shadow:0 0 9px 2px #ff5c5c;transition:.4s}
+.chip.ok::before{background:#4dff9a;box-shadow:0 0 9px 2px #4dff9a}
+.label{color:var(--aksen);font:600 .68rem system-ui;letter-spacing:2px}
+h1{font-size:2.5rem;margin:6px 0 2px;letter-spacing:-1.5px}h1 span{color:#a678ff}
+h2{font-size:1.2rem;margin:26px 0 12px}
+p,small{color:var(--redup)}p{margin:0 0 16px}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:18px;padding:14px;transition:.5s}
+.stat b{display:block;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.hero{padding:0;overflow:hidden;margin:14px 0;transition:--w .8s,box-shadow .8s,border-color .8s}
+.hero.on{border-color:color-mix(in srgb,var(--w) 55%,var(--garis));box-shadow:0 0 28px color-mix(in srgb,var(--w) 30%,transparent)}
+.akuarium{display:block;width:100%;height:170px}
+.akuarium *{transition:opacity .8s}
+.cahaya,.sinar{opacity:0}.on .cahaya{opacity:1}.on .sinar{opacity:1}
+.ikan1{animation:renang 9s ease-in-out infinite alternate}.ikan2{animation:renang 12s ease-in-out -4s infinite alternate-reverse}
+@keyframes renang{to{transform:translateX(110px)}}
+.p{opacity:0}.jatuh .p{animation:jatuh 2.4s ease-in var(--d) forwards}
+@keyframes jatuh{0%{transform:translateY(0);opacity:0}10%,85%{opacity:1}100%{transform:translateY(125px);opacity:0}}
+.isi{padding:14px 16px 16px}
+.isi h3{margin:4px 0 6px;font-size:1.4rem}
+.titik{display:flex;align-items:center;gap:8px;margin:10px 0 14px;font-size:.78rem;color:var(--redup)}
+.titik button{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:.3s;padding:0}
+.titik button.aktif{border-color:#fff;transform:scale(1.2)}
+.btn{font:600 1rem system-ui;border-radius:14px;padding:14px;border:1px solid var(--garis);background:#1a2640;color:var(--teks);cursor:pointer;transition:transform .2s,opacity .3s,background .3s}
+.btn:active{transform:scale(.94)}.btn.utama{background:linear-gradient(#a9c0ff,#8fa8f5);color:#10204a;border:0}
+.btn.tunggu{opacity:.55;pointer-events:none}.btn:disabled{opacity:.4}
+.alat{display:flex;align-items:center;gap:14px;padding:14px;margin-bottom:10px}
+.alat .nama{flex:1}.alat b{display:block}
+.alat.mati{opacity:.5}
+.saklar{width:60px;height:36px;border-radius:20px;border:0;background:#40506b;cursor:pointer;position:relative;transition:background-color .35s;flex:none}
+.saklar::after{content:"";position:absolute;top:5px;left:5px;width:26px;height:26px;border-radius:50%;background:#dce7f5;transition:left .35s cubic-bezier(.34,1.56,.64,1)}
+.saklar.on{background:#6c8cff}.saklar.on::after{left:29px}.saklar.tunggu{opacity:.55}
+.beri{padding:10px 18px;border-radius:12px;border:1px solid #7a5a3a;background:#3b2c1f;color:#ffb36b;font:600 1rem system-ui;cursor:pointer;transition:transform .2s,opacity .3s}
+.beri:active{transform:scale(.9)}.beri.tunggu{opacity:.5;pointer-events:none}
+.ringkas{display:grid;grid-template-columns:1fr 1fr;padding:12px 14px}
+.ringkas div:last-child{border-left:1px solid var(--garis);padding-left:14px}
+.ringkas b{display:block;font-size:1.1rem}
+.riwayat div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--garis);animation:masuk .5s}
+.riwayat div:last-child{border:0}
+@keyframes masuk{from{opacity:0;transform:translateY(-6px)}}
+.kecil{background:none;border:0;color:var(--redup);font:inherit;font-size:.75rem;text-decoration:underline;cursor:pointer;padding:0}
+input{width:100%;margin-top:8px;padding:11px;border-radius:8px;border:1px solid var(--garis);background:var(--kartu);color:var(--teks);font:inherit}
+summary{cursor:pointer;margin-top:24px;color:var(--redup)}
+footer{text-align:center;margin-top:26px;font-size:.75rem;color:var(--redup)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<header><strong>Kamar <span>FAFA</span></strong><span id="koneksi" aria-live="polite">Disconnected</span></header>
-<p id="info" aria-live="polite"></p>
-<h1>Kontrol perangkat.</h1>
-<p>Pantau dan atur perangkat dari satu tempat.</p>
-<div class="ringkas"><div>Perangkat aktif<br><span id="aktif">0</span> <small id="total"></small></div>
-<div id="grafik" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-<div class="judul2"><h2>Perangkat</h2><small id="jumlah"></small></div>
-<div id="grid"></div>
-<details id="panel"><summary>Koneksi broker</summary>
+<header>
+  <div class="logo"><i>⌂</i>FAFA SMART ROOM</div>
+  <span id="koneksi" class="chip">Disconnected</span>
+</header>
+<p id="info" style="margin:8px 0 0;min-height:1.2em;font-size:.8rem" aria-live="polite"></p>
+<div class="label" style="margin-top:18px">— DASHBOARD KAMAR</div>
+<h1>Kamar Fafa<span>.</span></h1>
+<p>Projek IoT kamarku</p>
+
+<div class="dua">
+  <div class="kartu stat"><small>Waktu sekarang</small><b id="jam">--:--:--</b><small id="tgl"></small></div>
+  <div class="kartu stat"><small>Durasi LED</small><b id="durasi">00:00:00</b><small id="sesi">Sesi sekarang mati</small></div>
+</div>
+
+<section class="kartu hero" id="hero">
+  <svg class="akuarium" viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" id="akuarium" role="img" aria-label="Akuarium">
+    <defs><linearGradient id="air" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--w)" stop-opacity=".6"/><stop offset="1" stop-color="#06233a"/></linearGradient></defs>
+    <rect width="320" height="170" fill="#09111f"/>
+    <rect class="cahaya" width="320" height="170" fill="url(#air)"/>
+    <g class="sinar" fill="#fff"><path d="M60 0h34l-52 170h-44z" opacity=".1"/><path d="M150 0h28l-30 170h-52z" opacity=".08"/><path d="M240 0h32l-20 170h-52z" opacity=".1"/></g>
+    <path d="M0 170v-40q50-22 100-8t110 4 110-12v56z" fill="#0b2a2e"/>
+    <g stroke="#2f9e6f" stroke-width="5" fill="none" stroke-linecap="round"><path d="M28 170q-12-32 5-62M46 170q12-38-2-78M282 170q14-32-3-66M300 170q-9-26 4-54"/></g>
+    <g class="ikan1"><ellipse cx="70" cy="70" rx="15" ry="7" fill="#ff8a4c"/><path d="M55 70l-11-6v12z" fill="#ff8a4c"/></g>
+    <g class="ikan2"><ellipse cx="170" cy="112" rx="13" ry="6" fill="#ffb347"/><path d="M157 112l-10-5v10z" fill="#ffb347"/></g>
+    <g id="pelet" fill="#d9a066"><circle class="p" cx="140" cy="4" r="3" style="--d:0s"/><circle class="p" cx="158" cy="0" r="2.5" style="--d:.2s"/><circle class="p" cx="174" cy="6" r="3" style="--d:.4s"/><circle class="p" cx="150" cy="-4" r="2.5" style="--d:.6s"/><circle class="p" cx="166" cy="2" r="3" style="--d:.8s"/></g>
+  </svg>
+  <div class="isi">
+    <div class="baris"><span class="label">AQUARIUM</span><span class="chip ok" id="chipPower">Power mati</span></div>
+    <div class="baris"><h3>Lampu aquascape</h3><span class="chip" id="chipWarna">—</span></div>
+    <small id="ketWarna">Nyalakan lampu dulu.</small>
+    <div class="titik" id="titik"><button style="background:#5ac8fa" aria-label="Biru muda"></button><button style="background:#fff" aria-label="Putih"></button><button style="background:#7b6cf6" aria-label="Biru ungu"></button><span>Biru muda · Putih · Biru ungu</span></div>
+    <div class="dua"><button class="btn utama" id="bPower">⏻ Power</button><button class="btn" id="bWarna">Ganti warna</button></div>
+    <button class="kecil" id="samakan" hidden style="margin-top:10px">Lampu asli kebalik? Samakan</button>
+  </div>
+</section>
+
+<h2>Kontrol kamar</h2>
+<div class="kartu alat" id="kPakan"><div class="nama"><b>Beri pakan ikan</b><small>Trigger sekali tekan</small></div><button class="beri" id="bPakan">Beri</button></div>
+<div class="kartu alat" id="kLampu"><div class="nama"><b>Lampu kamar</b><small id="kLampuKet">Mati</small></div><button class="saklar" id="bLampu" aria-label="Lampu kamar"></button></div>
+<div class="kartu alat" id="kKipas"><div class="nama"><b>Kipas angin</b><small id="kKipasKet">Mati</small></div><button class="saklar" id="bKipas" aria-label="Kipas angin"></button></div>
+
+<div class="kartu ringkas"><div><small>Perangkat aktif</small><b id="aktif">0 / 3</b></div><div><small>Perintah terakhir</small><b id="terakhir">--</b></div></div>
+
+<div class="baris"><h2>Riwayat pakan</h2><small>Terbaru</small></div>
+<div class="kartu riwayat" id="riwayat"></div>
+
+<details><summary>Koneksi broker</summary>
 <form id="login">
-<input id="host" placeholder="Host, mis. xxxx.emqxsl.com" required>
-<input id="user" placeholder="Username MQTT" required>
-<input id="pass" type="password" placeholder="Password MQTT" required>
-<button class="biasa">Hubungkan</button>
+  <input id="host" placeholder="Host, mis. xxxx.emqxsl.com" required>
+  <input id="user" placeholder="Username MQTT" required>
+  <input id="pass" type="password" placeholder="Password MQTT" required>
+  <button class="btn utama" style="width:100%;margin-top:10px">Hubungkan</button>
 </form></details>
-<details id="atur"><summary>Atur tampilan</summary>
-<div id="editor"></div>
-<button class="biasa" id="tambah">Tambah perangkat</button>
-<button class="biasa" id="simpan">Simpan tampilan</button>
-</details>
+<footer>Kamar Fafa · <span id="espInfo">simulasi</span></footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
-let alat = [
-  {id:'aquascape',nama:'Lampu aquascape',ikon:'💡',bentuk:'kotak',warna:'#7fe7d6'},
-  {id:'pakan',nama:'Beri pakan',ikon:'🐟',bentuk:'bulat',warna:'#ffb347'},
-  {id:'lampu-kamar',nama:'Lampu kamar',ikon:'🛏️',bentuk:'kotak',warna:'#ffe066'},
-  {id:'kipas',nama:'Kipas',ikon:'🌀',bentuk:'bulat',warna:'#6cb8ff'}
-];
-try { alat = JSON.parse(localStorage.alat) || alat; } catch {}
+const WARNA = [['Biru muda', '#5ac8fa'], ['Putih', '#ffffff'], ['Biru ungu', '#7b6cf6']];
+const S = {power: 'OFF', warna: 0, mulai: 0, lampu: 'OFF', kipas: 'OFF', online: undefined};
+let riwayat = [], terakhir = null, client;
+const tunggu = {};
 try { $('host').value = localStorage.host || ''; $('user').value = localStorage.user || ''; } catch {}
-const status = {};
-let client;
 
-const svg = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
-const bawaan = {
-  'aquascape': ['💡', 'M3 5h18v14H3z M3 10q3-2 6 0t6 0t6 0 M8 19c0-3 2-4 4-4'],
-  'pakan': ['🐟', 'M6 4h12l-2 8H8z M10 12v3h4v-3 M4 17h16l-2 3H6z'],
-  'lampu-kamar': ['🛏️', 'M9 17h6 M10 21h4 M8 13a6 6 0 1 1 8 0l-1 4H9z'],
-  'kipas': ['🌀', 'M12 10c-5-9 6-9 0 0c10-1 6 10 0 0c-4 9-10 0 0 0 M12 13v8 M8 21h8']
+const dua = n => String(n).padStart(2, '0');
+const jamFmt = d => `${dua(d.getHours())}.${dua(d.getMinutes())}`;
+const info = t => { $('info').textContent = t; setTimeout(() => { if ($('info').textContent === t) $('info').textContent = ''; }, 3500); };
+
+function perintah(kunci, topik, pesan, sim) {
+  if (S.online === false) return info('ESP32 offline');
+  terakhir = new Date();
+  if (client?.connected) client.publish(topik, pesan, {qos: 1});
+  if (S.online !== true) sim();
+  else {
+    if (!client?.connected) return info('Belum terhubung ke broker');
+    clearTimeout(tunggu[kunci]);
+    tunggu[kunci] = setTimeout(() => { delete tunggu[kunci]; info('ESP32 tidak merespons'); gambar(); }, 5000);
+  }
+  gambar();
+}
+const selesai = k => { clearTimeout(tunggu[k]); delete tunggu[k]; };
+
+function animasiPakan() {
+  const g = $('akuarium');
+  g.classList.remove('jatuh'); void g.getBoundingClientRect(); g.classList.add('jatuh');
+  setTimeout(() => g.classList.remove('jatuh'), 3500);
+}
+function catatPakan(epoch) {
+  if (riwayat.includes(epoch)) return;
+  riwayat = [epoch, ...riwayat].slice(0, 10);
+  if (client?.connected) client.publish('kontrakan/pakan/riwayat', JSON.stringify(riwayat), {qos: 1, retain: true});
+}
+const nyalakan = () => { S.power = 'ON'; S.warna = 0; S.mulai = Math.floor(Date.now() / 1000); };
+
+$('bPower').onclick = () => perintah('power', 'kontrakan/aquascape/set', S.power === 'ON' ? 'OFF' : 'ON',
+  () => { if (S.power === 'ON') { S.power = 'OFF'; S.mulai = 0; } else nyalakan(); });
+$('bWarna').onclick = () => S.power !== 'ON' ? info('Nyalakan lampu dulu') :
+  perintah('warna', 'kontrakan/aquascape/warna/set', 'PENCET', () => { S.warna = (S.warna + 1) % 3; });
+$('bPakan').onclick = () => perintah('pakan', 'kontrakan/pakan/set', 'ON',
+  () => { animasiPakan(); catatPakan(Math.floor(Date.now() / 1000)); });
+for (const [k, id] of [['lampu', 'bLampu'], ['kipas', 'bKipas']])
+  $(id).onclick = () => perintah(k, `kontrakan/${k === 'lampu' ? 'lampu-kamar' : 'kipas'}/set`, S[k] === 'ON' ? 'OFF' : 'ON',
+    () => { S[k] = S[k] === 'ON' ? 'OFF' : 'ON'; });
+[...$('titik').children].forEach((b, i) => { if (b.tagName === 'BUTTON') b.onclick = () => {
+  if (S.online === true && client?.connected) client.publish('kontrakan/aquascape/warna/sync', String(i), {qos: 1}); else { S.warna = i; gambar(); } }; });
+let siap = false;
+$('samakan').onclick = () => {
+  if (!siap) { siap = true; $('samakan').textContent = 'Ketuk lagi untuk membalik status'; return setTimeout(() => { siap = false; $('samakan').textContent = 'Lampu asli kebalik? Samakan'; }, 3000); }
+  siap = false; $('samakan').textContent = 'Lampu asli kebalik? Samakan';
+  client?.publish('kontrakan/aquascape/sync', S.power === 'ON' ? 'OFF' : 'ON', {qos: 1});
 };
-const sesaat = a => (a.jenis || (a.id === 'pakan' ? 'tombol' : 'saklar')) === 'tombol';
 
-const cache = {};
-function buatKartu(a) {
-    const kartu = el('div', {className: 'alat'});
-    kartu.style.setProperty('--w', a.warna);
-    const ikon = el('span', {className: `ikon ${a.bentuk}`});
-    if (a.gambar?.startsWith('data:image/')) ikon.style.backgroundImage = `url("${a.gambar}")`;
-    else if (bawaan[a.id] && (!a.ikon || a.ikon === bawaan[a.id][0])) ikon.innerHTML = svg(bawaan[a.id][1]);
-    else ikon.textContent = a.ikon;
-    const teks = el('span', {className: 'nama'});
-    const ket = el('small');
-    teks.append(el('b', {textContent: a.nama}), ket);
-    const b = el('button', {className: sesaat(a) ? 'aksi' : 'saklar', textContent: sesaat(a) ? 'Beri' : '', ariaLabel: a.nama});
-    b.onclick = () => {
-      const pesan = sesaat(a) || status[a.id] !== 'ON' ? 'ON' : 'OFF';
-      if (client?.connected) client.publish(`kontrakan/${a.id}/set`, pesan, {qos: 1});
-      if (!sesaat(a)) { status[a.id] = pesan; return gambarGrid(); }
-      b.textContent = 'Terkirim ✓';
-      setTimeout(() => b.textContent = 'Beri', 1200);
-    };
-    kartu.append(ikon, teks, b);
-    return {kartu, ket, kunci: JSON.stringify(a)};
-}
-
-function gambarGrid() {
-  const daftar = alat.map(a => {
-    if (cache[a.id]?.kunci !== JSON.stringify(a)) cache[a.id] = buatKartu(a);
-    const {kartu, ket} = cache[a.id], on = status[a.id] === 'ON' && !sesaat(a);
-    kartu.classList.toggle('on', on);
-    ket.textContent = sesaat(a) ? 'Aksi sekali tekan' : on ? 'Menyala' : 'Mati';
-    return kartu;
-  });
-  const grid = $('grid');
-  if (daftar.length !== grid.children.length || daftar.some((k, i) => k !== grid.children[i])) grid.replaceChildren(...daftar);
-  const saklar = alat.filter(a => !sesaat(a));
-  $('aktif').textContent = saklar.filter(a => status[a.id] === 'ON').length;
-  $('grafik').classList.toggle('hidup', saklar.some(a => status[a.id] === 'ON'));
-  $('total').textContent = `/ ${saklar.length} perangkat`;
-  $('jumlah').textContent = `${alat.length} kontrol`;
-}
-
-function kecilkan(file, a) {
-  const img = new Image();
-  img.onload = () => {
-    const c = el('canvas', {width: 240, height: 240}), sisi = Math.min(img.width, img.height);
-    c.getContext('2d').drawImage(img, (img.width - sisi) / 2, (img.height - sisi) / 2, sisi, sisi, 0, 0, 240, 240);
-    a.gambar = c.toDataURL('image/jpeg', 0.75);
-    URL.revokeObjectURL(img.src);
-    gambarGrid();
-  };
-  img.src = URL.createObjectURL(file);
-}
-
-function gambarEditor() {
-  $('editor').replaceChildren(...alat.map(a => {
-    const f = el('fieldset');
-    const isi = (key, props) => {
-      const i = el('input', {...props, value: a[key]});
-      i.oninput = () => { a[key] = i.value; gambarGrid(); };
-      return i;
-    };
-    const bentuk = el('select');
-    ['kotak','bulat','kapsul'].forEach(v => bentuk.add(new Option(v, v)));
-    bentuk.value = a.bentuk;
-    bentuk.onchange = () => { a.bentuk = bentuk.value; gambarGrid(); };
-    const file = el('input', {type: 'file', accept: 'image/*'});
-    file.onchange = () => file.files[0] && kecilkan(file.files[0], a);
-    const polos = el('button', {className: 'biasa', textContent: 'Hapus gambar'});
-    polos.onclick = () => { delete a.gambar; gambarGrid(); };
-    const hapus = el('button', {className: 'biasa', textContent: 'Hapus perangkat'});
-    hapus.onclick = () => { if (hapus.textContent !== 'Yakin hapus?') return hapus.textContent = 'Yakin hapus?'; alat = alat.filter(x => x !== a); gambarEditor(); gambarGrid(); };
-    const jenis = el('select');
-    jenis.add(new Option('Saklar on/off', 'saklar')); jenis.add(new Option('Tombol sekali tekan', 'tombol'));
-    jenis.value = sesaat(a) ? 'tombol' : 'saklar';
-    jenis.onchange = () => { a.jenis = jenis.value; gambarGrid(); };
-    f.append(jenis, el('small', {textContent: `Topik: kontrakan/${a.id}/set`}), isi('nama', {placeholder: 'Nama'}), isi('ikon', {placeholder: 'Emoji'}), bentuk, isi('warna', {type: 'color'}), file, polos, hapus);
-    return f;
+function gambar() {
+  const on = S.power === 'ON', w = WARNA[S.warna] || WARNA[0];
+  const hero = $('hero');
+  hero.classList.toggle('on', on);
+  hero.style.setProperty('--w', w[1]);
+  $('akuarium').classList.toggle('on', on);
+  $('chipPower').textContent = on ? 'Power menyala' : 'Power mati';
+  $('chipPower').classList.toggle('ok', on);
+  $('chipWarna').textContent = on ? w[0] : '—';
+  $('ketWarna').textContent = on ? 'Power menyala · warna sekarang ' + w[0] : 'Nyalakan lampu dulu.';
+  [...$('titik').children].forEach((b, i) => b.tagName === 'BUTTON' && b.classList.toggle('aktif', on && i === S.warna));
+  $('bPower').classList.toggle('tunggu', 'power' in tunggu);
+  $('bWarna').classList.toggle('tunggu', 'warna' in tunggu);
+  $('bWarna').disabled = !on;
+  $('bPakan').classList.toggle('tunggu', 'pakan' in tunggu);
+  for (const [k, id] of [['lampu', 'Lampu'], ['kipas', 'Kipas']]) {
+    $('b' + id).classList.toggle('on', S[k] === 'ON');
+    $('b' + id).classList.toggle('tunggu', k in tunggu);
+    $('k' + id + 'Ket').textContent = k in tunggu ? 'Mengirim…' : S[k] === 'ON' ? 'Menyala' : 'Mati';
+  }
+  for (const id of ['kPakan', 'kLampu', 'kKipas']) $(id).classList.toggle('mati', S.online === false);
+  hero.style.opacity = S.online === false ? .6 : 1;
+  $('samakan').hidden = S.online !== true;
+  $('aktif').textContent = [S.power, S.lampu, S.kipas].filter(v => v === 'ON').length + ' / 3';
+  $('terakhir').textContent = terakhir ? jamFmt(terakhir) : '--';
+  $('espInfo').textContent = S.online === true ? 'ESP32 online' : S.online === false ? 'ESP32 offline' : 'simulasi';
+  $('riwayat').replaceChildren(...(riwayat.length ? riwayat.slice(0, 5) : [null]).map(e => {
+    const d = document.createElement('div');
+    if (e === null) { d.textContent = 'Belum ada riwayat'; d.style.color = 'var(--redup)'; return d; }
+    const t = new Date(e * 1000);
+    d.append(Object.assign(document.createElement('span'), {textContent: 'Pakan dipicu'}),
+      Object.assign(document.createElement('small'), {textContent: `${t.getDate()} ${t.toLocaleDateString('id-ID', {month: 'short'})}, ${jamFmt(t)}`}));
+    return d;
   }));
 }
 
-$('tambah').onclick = () => {
-  alat.push({id: 'alat-' + Date.now().toString(36), nama: 'Perangkat baru', ikon: '🔌', bentuk: 'kotak', warna: '#7fe7d6'});
-  gambarEditor(); gambarGrid();
-};
-$('simpan').onclick = () => {
-  const data = JSON.stringify(alat);
-  try { localStorage.alat = data; } catch {}
-  if (client?.connected) client.publish('kontrakan/config', data, {qos: 1, retain: true});
-  $('info').textContent = client?.connected ? 'Tampilan disimpan' : 'Disimpan di perangkat ini saja';
-};
+function detik() {
+  const n = new Date();
+  $('jam').textContent = `${dua(n.getHours())}:${dua(n.getMinutes())}:${dua(n.getSeconds())}`;
+  $('tgl').textContent = n.toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric'});
+  const s = S.power === 'ON' && S.mulai ? Math.max(0, Math.floor(Date.now() / 1000) - S.mulai) : 0;
+  $('durasi').textContent = `${dua(Math.floor(s / 3600))}:${dua(Math.floor(s / 60) % 60)}:${dua(s % 60)}`;
+  $('sesi').textContent = S.power === 'ON' ? 'Sesi sekarang menyala' : 'Sesi sekarang mati';
+}
 
-const tanda = ok => {
-  $('koneksi').textContent = ok ? 'Connected' : 'Disconnected';
-  $('koneksi').classList.toggle('ok', ok);
-};
+const tanda = ok => { $('koneksi').textContent = ok ? 'Connected' : 'Disconnected'; $('koneksi').classList.toggle('ok', ok); };
+tanda(false);
 
 $('login').onsubmit = e => {
   e.preventDefault();
   const host = $('host').value.trim(), username = $('user').value.trim();
   try { localStorage.host = host; localStorage.user = username; } catch {}
   if (client) { client.removeAllListeners('close'); client.end(true); }
-  tanda(false);
-  $('info').textContent = 'Menghubungkan…';
+  tanda(false); info('Menghubungkan…');
   client = mqtt.connect(`wss://${host}:8084/mqtt`, {username, password: $('pass').value});
   client.on('connect', () => {
-    tanda(true);
-    $('info').textContent = '';
-    $('panel').open = false;
-    client.subscribe(['kontrakan/config', 'kontrakan/+/status']);
+    tanda(true); info('Terhubung');
+    document.querySelector('details').open = false;
+    client.subscribe(['kontrakan/+/status', 'kontrakan/aquascape/warna/status', 'kontrakan/aquascape/mulai', 'kontrakan/pakan/riwayat', 'kontrakan/esp32/online']);
   });
-  client.on('message', (topic, msg) => {
-    if (topic === 'kontrakan/config') {
-      if ($('atur').open) return;
-      try { const d = JSON.parse(msg); if (Array.isArray(d)) { alat = d; localStorage.alat = msg.toString(); } } catch {}
-      gambarEditor();
-    } else {
-      const id = topic.split('/')[1];
-      status[id] = msg.toString() === 'ON' ? 'ON' : 'OFF';
+  client.on('message', (topik, msg) => {
+    const v = msg.toString();
+    switch (topik) {
+      case 'kontrakan/aquascape/status': S.power = v === 'ON' ? 'ON' : 'OFF'; selesai('power'); break;
+      case 'kontrakan/aquascape/warna/status': S.warna = Math.min(2, Math.max(0, parseInt(v) || 0)); selesai('warna'); break;
+      case 'kontrakan/aquascape/mulai': S.mulai = parseInt(v) || 0; break;
+      case 'kontrakan/lampu-kamar/status': S.lampu = v === 'ON' ? 'ON' : 'OFF'; selesai('lampu'); break;
+      case 'kontrakan/kipas/status': S.kipas = v === 'ON' ? 'ON' : 'OFF'; selesai('kipas'); break;
+      case 'kontrakan/esp32/online': S.online = v === '1'; break;
+      case 'kontrakan/pakan/riwayat': try { const d = JSON.parse(v); if (Array.isArray(d)) riwayat = d; } catch {} break;
+      case 'kontrakan/pakan/status':
+        if (v.startsWith('DONE:')) { selesai('pakan'); animasiPakan(); catatPakan(parseInt(v.slice(5))); }
+        break;
     }
-    gambarGrid();
+    gambar();
   });
-  client.on('close', () => tanda(false));
-  client.on('error', err => $('info').textContent = 'Gagal: ' + err.message);
+  client.on('close', () => { tanda(false); S.online = undefined; gambar(); });
+  client.on('error', err => info('Gagal: ' + err.message));
 };
-gambarEditor(); gambarGrid();
+
+detik(); setInterval(detik, 1000); gambar();
 </script>
 </body>
 </html>
