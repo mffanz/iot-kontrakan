@@ -58,6 +58,11 @@ p,small{color:var(--redup)}p{margin:0 0 16px}
 input{width:100%;margin-top:8px;padding:11px;border-radius:8px;border:1px solid var(--garis);background:var(--kartu);color:var(--teks);font:inherit}
 summary{cursor:pointer;margin-top:24px;color:var(--redup)}
 footer{text-align:center;margin-top:26px;font-size:.75rem;color:var(--redup)}
+.sistem{margin-top:12px}
+.s{display:flex;align-items:center;gap:10px;margin-top:10px}
+.s i{width:10px;height:10px;border-radius:50%;background:#59657d;transition:.4s;flex:none}
+.s i.ok{background:#4dff9a;box-shadow:0 0 8px #4dff9a}.s i.mid{background:#ffcc4d;box-shadow:0 0 8px #ffcc4d}.s i.bad{background:#ff5c5c;box-shadow:0 0 8px #ff5c5c}
+.s span{flex:1;color:var(--redup)}.s em{font-style:normal;font-size:.9rem}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -77,6 +82,14 @@ footer{text-align:center;margin-top:26px;font-size:.75rem;color:var(--redup)}
   <div class="kartu stat"><small>Waktu sekarang</small><b id="jam">--:--:--</b><small id="tgl"></small></div>
   <div class="kartu stat"><small>Durasi LED</small><b id="durasi">00:00:00</b><small id="sesi">Sesi sekarang mati</small></div>
 </div>
+
+<section class="kartu sistem" id="sistem">
+  <div class="baris"><b>Status sistem</b><small id="sTerlihat"></small></div>
+  <div class="s"><i id="dB"></i><span>Broker MQTT</span><em id="vB">—</em></div>
+  <div class="s"><i id="dE"></i><span>ESP32 ke MQTT</span><em id="vE">—</em></div>
+  <div class="s"><i id="dW"></i><span>WiFi ESP32</span><em id="vW">—</em></div>
+  <small id="sDetail" style="display:block;margin-top:10px"></small>
+</section>
 
 <section class="kartu hero" id="hero">
   <svg class="akuarium" viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" id="akuarium" role="img" aria-label="Akuarium">
@@ -123,7 +136,7 @@ footer{text-align:center;margin-top:26px;font-size:.75rem;color:var(--redup)}
 <script>
 const $ = id => document.getElementById(id);
 const WARNA = [['Biru muda', '#5ac8fa'], ['Putih', '#ffffff'], ['Biru ungu', '#7b6cf6']];
-const S = {power: 'OFF', warna: 0, mulai: 0, lampu: 'OFF', kipas: 'OFF', online: undefined};
+const S = {power: 'OFF', warna: 0, mulai: 0, lampu: 'OFF', kipas: 'OFF', online: undefined, raw: undefined, info: null};
 let riwayat = [], terakhir = null, client;
 const tunggu = {};
 try { $('host').value = localStorage.host || ''; $('user').value = localStorage.user || ''; } catch {}
@@ -143,6 +156,30 @@ function perintah(kunci, topik, pesan, sim) {
     tunggu[kunci] = setTimeout(() => { delete tunggu[kunci]; info('ESP32 tidak merespons'); gambar(); }, 5000);
   }
   gambar();
+}
+function hitungOnline() {
+  const basi = S.info && Date.now() / 1000 - S.info.t > 75;     // heartbeat ESP32 tiap 20 detik
+  const baru = S.raw === undefined ? undefined : S.raw && !basi;
+  const beda = baru !== S.online;
+  S.online = baru; S.basi = !!basi;
+  return beda;
+}
+const lamaFmt = s => s >= 86400 ? `${Math.floor(s / 86400)}h ${Math.floor(s % 86400 / 3600)}j` : s >= 3600 ? `${Math.floor(s / 3600)}j ${Math.floor(s % 3600 / 60)}m` : `${Math.floor(s / 60)}m`;
+function statusSistem() {
+  const set = (id, kelas, teks) => { $('d' + id).className = kelas; $('v' + id).textContent = teks; };
+  const tersambung = !!client?.connected, i = S.info;
+  set('B', tersambung ? 'ok' : 'bad', tersambung ? 'Terhubung' : 'Terputus');
+  if (!tersambung) set('E', '', 'Tidak diketahui');
+  else if (S.online === true) set('E', 'ok', 'Online');
+  else if (S.online === false) set('E', 'bad', S.basi ? 'Tidak ada sinyal' : 'Offline');
+  else set('E', 'mid', 'Belum ada data');
+  if (tersambung && S.online === true && i) {
+    const kuat = i.rssi > -60 ? 'Kuat' : i.rssi > -75 ? 'Sedang' : 'Lemah';
+    set('W', i.rssi > -75 ? 'ok' : 'mid', `${kuat} · ${i.rssi} dBm`);
+  } else if (tersambung && S.online === false) set('W', 'bad', 'Tidak terdeteksi');
+  else set('W', '', '—');
+  $('sTerlihat').textContent = i ? 'Terlihat ' + jamFmt(new Date(i.t * 1000)) : '';
+  $('sDetail').textContent = i ? `ESP32 aktif ${lamaFmt(i.up)} · WiFi putus ${i.w}× · MQTT putus ${i.m}×` : '';
 }
 const selesai = k => { clearTimeout(tunggu[k]); delete tunggu[k]; };
 
@@ -199,6 +236,7 @@ function gambar() {
   for (const id of ['kPakan', 'kLampu', 'kKipas']) $(id).classList.toggle('mati', S.online === false);
   hero.style.opacity = S.online === false ? .6 : 1;
   $('samakan').hidden = S.online !== true;
+  statusSistem();
   $('aktif').textContent = [S.power, S.lampu, S.kipas].filter(v => v === 'ON').length + ' / 3';
   $('terakhir').textContent = terakhir ? jamFmt(terakhir) : '--';
   $('espInfo').textContent = S.online === true ? 'ESP32 online' : S.online === false ? 'ESP32 offline' : 'simulasi';
@@ -218,6 +256,7 @@ function detik() {
   $('tgl').textContent = n.toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric'});
   const s = S.power === 'ON' && S.mulai ? Math.max(0, Math.floor(Date.now() / 1000) - S.mulai) : 0;
   $('durasi').textContent = `${dua(Math.floor(s / 3600))}:${dua(Math.floor(s / 60) % 60)}:${dua(s % 60)}`;
+  if (hitungOnline()) gambar();
   $('sesi').textContent = S.power === 'ON' ? 'Sesi sekarang menyala' : 'Sesi sekarang mati';
 }
 
@@ -234,7 +273,7 @@ $('login').onsubmit = e => {
   client.on('connect', () => {
     tanda(true); info('Terhubung');
     document.querySelector('details').open = false;
-    client.subscribe(['kontrakan/+/status', 'kontrakan/aquascape/warna/status', 'kontrakan/aquascape/mulai', 'kontrakan/pakan/riwayat', 'kontrakan/esp32/online']);
+    client.subscribe(['kontrakan/+/status', 'kontrakan/aquascape/warna/status', 'kontrakan/aquascape/mulai', 'kontrakan/pakan/riwayat', 'kontrakan/esp32/online', 'kontrakan/esp32/info']);
   });
   client.on('message', (topik, msg) => {
     const v = msg.toString();
@@ -244,7 +283,8 @@ $('login').onsubmit = e => {
       case 'kontrakan/aquascape/mulai': S.mulai = parseInt(v) || 0; break;
       case 'kontrakan/lampu-kamar/status': S.lampu = v === 'ON' ? 'ON' : 'OFF'; selesai('lampu'); break;
       case 'kontrakan/kipas/status': S.kipas = v === 'ON' ? 'ON' : 'OFF'; selesai('kipas'); break;
-      case 'kontrakan/esp32/online': S.online = v === '1'; break;
+      case 'kontrakan/esp32/online': S.raw = v === '1'; hitungOnline(); break;
+      case 'kontrakan/esp32/info': try { S.info = JSON.parse(v); hitungOnline(); } catch {} break;
       case 'kontrakan/pakan/riwayat': try { const d = JSON.parse(v); if (Array.isArray(d)) riwayat = d; } catch {} break;
       case 'kontrakan/pakan/status':
         if (v.startsWith('DONE:')) { selesai('pakan'); animasiPakan(); catatPakan(parseInt(v.slice(5))); }
@@ -252,7 +292,7 @@ $('login').onsubmit = e => {
     }
     gambar();
   });
-  client.on('close', () => { tanda(false); S.online = undefined; gambar(); });
+  client.on('close', () => { tanda(false); S.raw = undefined; S.info = null; hitungOnline(); gambar(); });
   client.on('error', err => info('Gagal: ' + err.message));
 };
 
