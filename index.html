@@ -89,6 +89,7 @@ footer{text-align:center;margin-top:26px;font-size:.75rem;color:var(--redup)}
   <div class="s"><i id="dE"></i><span>ESP32 ke MQTT</span><em id="vE">—</em></div>
   <div class="s"><i id="dW"></i><span>WiFi ESP32</span><em id="vW">—</em></div>
   <small id="sDetail" style="display:block;margin-top:10px"></small>
+  <button class="kecil" id="restart" hidden style="margin-top:8px">Restart ESP32</button>
 </section>
 
 <section class="kartu hero" id="hero">
@@ -206,6 +207,13 @@ for (const [k, id] of [['lampu', 'bLampu'], ['kipas', 'bKipas']])
     () => { S[k] = S[k] === 'ON' ? 'OFF' : 'ON'; });
 [...$('titik').children].forEach((b, i) => { if (b.tagName === 'BUTTON') b.onclick = () => {
   if (S.online === true && client?.connected) client.publish('kontrakan/aquascape/warna/sync', String(i), {qos: 1}); else { S.warna = i; gambar(); } }; });
+let siapR = false;
+$('restart').onclick = () => {
+  if (!siapR) { siapR = true; $('restart').textContent = 'Ketuk lagi untuk restart ESP32'; return setTimeout(() => { siapR = false; $('restart').textContent = 'Restart ESP32'; }, 3000); }
+  siapR = false; $('restart').textContent = 'Restart ESP32';
+  client?.publish('kontrakan/esp32/restart', '1', {qos: 1});
+  info('Perintah restart dikirim');
+};
 let siap = false;
 $('samakan').onclick = () => {
   if (!siap) { siap = true; $('samakan').textContent = 'Ketuk lagi untuk membalik status'; return setTimeout(() => { siap = false; $('samakan').textContent = 'Lampu asli kebalik? Samakan'; }, 3000); }
@@ -237,6 +245,7 @@ function gambar() {
   hero.style.opacity = S.online === false ? .6 : 1;
   $('samakan').hidden = S.online !== true;
   statusSistem();
+  $('restart').hidden = S.online !== true;
   $('aktif').textContent = [S.power, S.lampu, S.kipas].filter(v => v === 'ON').length + ' / 3';
   $('terakhir').textContent = terakhir ? jamFmt(terakhir) : '--';
   $('espInfo').textContent = S.online === true ? 'ESP32 online' : S.online === false ? 'ESP32 offline' : 'simulasi';
